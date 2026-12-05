@@ -23,13 +23,15 @@ class TreeGrid
     # First (top left) square must be a tree
     return [] unless @tree_grid[i][j] == TREE
 
-    # 0th rotation is standard square (no rotation)
-    potential_rotations = allow_rotation ? 0..(@size-2) : [0]
-
     # Check all potential square sizes and rotations
     squares_found = []
     potential_square_sizes.each do |potential_size|
+      # 0th rotation is standard square (no rotation)
+      potential_rotations = allow_rotation ? 0..(potential_size-2) : [0]
+
+      # puts "------ size: #{potential_size}"
       potential_rotations.each do |potential_rotation|
+        # puts "--------- rotation: #{potential_rotation}"
         if square_at_size_and_rotation?(i, j, size: potential_size, rotation: potential_rotation)
           # puts "Square found at (#{i}, #{j}) with size #{potential_size} and rotation #{potential_rotation}"
           squares_found << { top_left: [i, j], size: potential_size, rotation: potential_rotation }
@@ -53,20 +55,18 @@ class TreeGrid
   end
 
   def square_at_size_and_rotation?(i, j, size:, rotation:)
-    raise "not implemented" if rotation != 0
-
-    # implement basic square case first, this will be enough for part 1
-    # Corners as vectors relative to i,j
     top_left = Vector[i, j]
+
     corners = [      
-      Vector[0, 0],
-      Vector[0, size - 1],
-      Vector[size - 1, size - 1],
-      Vector[size - 1, 0],
+      Vector[0, 0], # Always in reference to topmost point (top left or top if rotated)
+      Vector[0 + rotation, (size - 1) - rotation],
+      Vector[(size - 1), size - 1 - rotation * 2],
+      Vector[(size - 1) - rotation, 0 - rotation],
     ]
+
     corners.all? do |corner_vector|
       position = top_left + corner_vector
-      tree_at?(*position.to_a)
+      tree_at?(*position)
     end
   end
 end
@@ -82,19 +82,18 @@ tree_grid.each.with_index do |row, i|
     num_squares += squares_found.size
   end
 end
+part1 = num_squares
+puts "Part 1: #{part1}" # 408
 
 # Part 2
 num_squares2 = 0
 tree_grid.each.with_index do |row, i|
   row.each.with_index do |char, j|
-    # squares_found = tg.squares_at(i, j, allow_rotation: true)
+    squares_found = tg.squares_at(i, j, allow_rotation: true)
     # puts "squares found: #{squares_found}" unless squares_found.empty?
-    # num_squares2 += squares_found.size
+    num_squares2 += squares_found.size
   end
 end
 
-part1 = num_squares
 part2 = num_squares2
-
-puts "Part 1: #{part1}" # 408
-puts "Part 2: #{part2}"
+puts "Part 2: #{part2}" # 2529
